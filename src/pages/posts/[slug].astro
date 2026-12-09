@@ -19,7 +19,12 @@ import { getPostSequenceContext } from '~/utils'
 
 export const getStaticPaths = (async () => {
   const posts = await getSortedPosts()
-  return posts.map((post) => {
+  // previewOnly 文章不参与普通文章的前后篇序列，只为它们生成 /posts/<slug> 的跳转页
+  const allPosts = await getSortedPosts({ includePreview: true })
+  const previewPaths = allPosts
+    .filter((post) => post.data.previewOnly)
+    .map((post) => ({ params: { slug: post.id }, props: { post } }))
+  const postPaths = posts.map((post) => {
     // Get sequence context for the post
     const { prev, next } = getPostSequenceContext(post, posts)
     return {
@@ -27,9 +32,17 @@ export const getStaticPaths = (async () => {
       props: { post, prev, next },
     }
   })
+  return [...postPaths, ...previewPaths]
 }) satisfies GetStaticPaths
 
 const { post, prev, next } = Astro.props
+
+// 仅预览模式：正文只存在于 /preview/<slug>。这里输出一个立刻跳转的空页面，
+// 让 CMS「在在线站点查看」等默认的 /posts/<slug> 链接不至于 404。
+if (post.data.previewOnly) {
+  // 307（而非 302）会让 Astro 生成 0 秒的 meta refresh 跳转页
+  return Astro.redirect(`/preview/${post.id}/`, 307)
+}
 const postData = post.data
 const { headings, Content: PostContent } = await render(post)
 const addendum = await getCollection('addendum')

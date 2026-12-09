@@ -22,6 +22,29 @@ import remarkMath from 'remark-math' /* for latex math support */
 import rehypeKatex from 'rehype-katex' /* again, for latex math support */
 import remarkGemoji from './src/plugins/remark-gemoji' /* for shortcode emoji support */
 import rehypePixelated from './src/plugins/rehype-pixelated' /* Custom plugin to handle pixelated images */
+import fs from 'node:fs'
+import path from 'node:path'
+
+// 扫描 posts 集合里 previewOnly: true 的文章 slug。
+// 这些文章的 /posts/<slug> 只是一个跳转到 /preview/<slug> 的空页面，不该进 sitemap。
+const previewOnlySlugs = (() => {
+  const base = './src/content/posts'
+  try {
+    return fs.readdirSync(base).filter((dir) => {
+      const file = path.join(base, dir, 'index.md')
+      if (!fs.existsSync(file)) return false
+      const frontmatter = fs.readFileSync(file, 'utf8').split('---')[1] ?? ''
+      return /^previewOnly:\s*true\s*$/m.test(frontmatter)
+    })
+  } catch {
+    return []
+  }
+})()
+
+const isPreviewOnlyPostUrl = (page) =>
+  previewOnlySlugs.some(
+    (slug) => page.endsWith(`/posts/${slug}/`) || page.endsWith(`/posts/${slug}`),
+  )
 
 // https://astro.build/config
 export default defineConfig({
@@ -63,8 +86,9 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // 极简预览页带 noindex，不提交给搜索引擎
-      filter: (page) => !page.includes('/preview/'),
+      // 极简预览页带 noindex，不提交给搜索引擎；
+      // 仅预览文章的 /posts/<slug> 只是跳转空页，同样排除
+      filter: (page) => !page.includes('/preview/') && !isPreviewOnlyPostUrl(page),
     }),
     expressiveCode({
       themes: siteConfig.themes.include,
