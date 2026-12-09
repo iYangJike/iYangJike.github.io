@@ -13,8 +13,6 @@ previewOnly: true
 1. 收到货之后**一定要保存到自己的云盘中**，因为直接下载，如果有网络波动可能会导致下载失败，可能会丢失部分激活的环境变量。（如果因为没有转存导致软件没办法正常使用的，不做售后处理！！）
 2. 客服联系方式 QQ： 2411798386
 
-
-
 # 安装相关问题
 
 # Mac 软件安装与运行报错终极排查与解决指南（合辑）
@@ -40,13 +38,10 @@ previewOnly: true
 
 如果你不想打开终端敲命令，推荐使用开源免费图形化小工具 **Sentinel**。它专门用于控制 Gatekeeper、取消隔离应用程序（解除 Quarantine 属性）并对无签名或签名被吊销的应用一键补签。
 
-![Sentinel 界面](./images/01-sentinel-ui.webp)
-
 ### 📥 软件下载地址
 
 - **GitHub 官方最新发布页**：[Sentinel Releases (v3.1.4)](https://github.com/alienator88/Sentinel/releases)
 - **官方 DMG 镜像直接下载**：[Sentinel.dmg 直链](https://github.com/alienator88/Sentinel/releases/download/3.1.4/Sentinel.dmg)（推荐，双击挂载直接拖到应用程序即可）
-- **Mac中文站内介绍页**：[Sentinel 详情页](https://www.maczh.com/app/sentinel.html)
 - **操作方法**：
 
   1. 下载并安装 Sentinel（建议将 Sentinel 放置在 `/Applications` 应用程序目录下运行以获取完整权限）；
@@ -63,12 +58,6 @@ previewOnly: true
 - 提示：`未打开“XXX.pkg”，Apple 无法验证是否包含恶意软件`
 - 提示：`“XXX”已损坏，无法打开。你应该将它移到废纸篓。此文件下载于未知日期`
 
-![App 拦截弹窗](./images/02-blocked-app.webp)
-
-![PKG 拦截弹窗](./images/03-blocked-pkg.webp)
-
-![已损坏移到废纸篓弹窗](./images/04-damaged-dialog.webp)
-
 ### 操作步骤：
 
 1. 弹出上述警告时，先点击 **“好”** 或 **“取消”**。
@@ -76,8 +65,6 @@ previewOnly: true
 3. 向下滚动到 **【安全性】** 区域，会看到系统提示：*已阻止使用“XXX”，因为来自身份不明的开发者*。
 4. 点击旁边的 **【仍要打开】** 按钮。
 5. 系统会再次弹出二次确认弹窗，继续点击 **【仍要打开】** 并输入开机密码即可正常运行。
-
-![系统设置仍要打开](./images/05-still-open.webp)
 
 ---
 
@@ -96,8 +83,6 @@ macOS 默认隐藏了“任何来源”选项，开启后能大幅减少未经�
 3. 输入你的 Mac 开机登录密码（**注意：输入密码时终端屏幕不会显示任何字符或星号，直接盲打完按回车**）。
 4. 打开 **【系统设置】->【隐私与安全性】**，确认安全性设置中已成功勾选 **“任何来源”**。
 
-![开启任何来源截图](./images/06-any-source.jpg)
-
 ### 2. macOS 15+ (Sequoia) 补充配置
 
 在较新的 macOS 版本中，如果命令执行后仍未显示，可通过安装描述文件开启：
@@ -111,8 +96,6 @@ macOS 默认隐藏了“任何来源”选项，开启后能大幅减少未经�
 当开启了“任何来源”后，某些应用仍提示“已损坏”或点击后“直接闪退/意外退出”，说明是 Apple 的隔离标识（Quarantine）或签名校验失效导致。
 
 ### 4.1 彻底清除隔离属性（解决 90% 的“已损坏”报错）
-
-![应用已损坏](./images/07-damaged-app.jpg)
 
 > ⚠️ **重要前提**：操作前必须先把软件从下载镜像（DMG）中拖拽到【应用程序】或【桌面】上，切勿在只读磁盘镜像中直接执行。
 
@@ -129,13 +112,9 @@ macOS 默认隐藏了“任何来源”选项，开启后能大幅减少未经�
    ```
 4. 按回车，输入电脑锁屏密码（盲打），再次回车确认。完成后关闭终端重新双击软件即可运行。
 
-![拖入应用程序](./images/08-drag-to-terminal.jpg)
-
 ---
 
 ### 4.2 补全本地临时数字签名（解决打开“意外退出/闪退”）
-
-![意外退出报错](./images/09-crash-dialog.webp)
 
 **原因说明**：部分软件因证书被 Apple 吊销，无签名启动会被系统内核强行终止（Crash）。通过本地自签名可解决。
 
@@ -151,8 +130,6 @@ macOS 默认隐藏了“任何来源”选项，开启后能大幅减少未经�
    sudo codesign --force --deep --sign - /Applications/YourApp.app
    ```
 4. 回车输入管理员密码确认，重签完成后重新打开软件。
-
-![代码签名执行截图](./images/10-codesign.webp)
 
 ---
 
@@ -170,18 +147,15 @@ macOS 默认隐藏了“任何来源”选项，开启后能大幅减少未经�
 1. 进入恢复模式桌面后，在屏幕顶部菜单栏点击 **【实用工具】->【终端】**。  
 
 
-   ![恢复模式终端](./images/11-recovery-terminal.webp)
 2. 在终端中输入以下命令并回车：
 
    ```bash
    csrutil disable
    ```
 
-   ![csrutil disable](./images/12-csrutil-disable.webp)
 3. 屏幕显示 `System Integrity Protection is off.` 即代表关闭成功。  
 
 
-   ![关闭成功](./images/13-sip-off.webp)
 4. 在终端输入 `reboot` 并回车，或者点击左上角苹果图标选择重启，正常进入系统。
 
 > 💡 **提示**：如果日后想重新开启 SIP，在恢复模式终端输入 `csrutil enable` 即可恢复保护。
