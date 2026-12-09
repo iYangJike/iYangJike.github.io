@@ -62,7 +62,10 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [
-    sitemap(),
+    sitemap({
+      // 极简预览页带 noindex，不提交给搜索引擎
+      filter: (page) => !page.includes('/preview/'),
+    }),
     expressiveCode({
       themes: siteConfig.themes.include,
       useDarkModeMediaQuery: false,

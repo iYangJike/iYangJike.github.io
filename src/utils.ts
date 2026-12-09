@@ -214,8 +214,13 @@ export async function resolveThemeColorStyles(
   return Object.fromEntries(await Promise.all(resolvedThemes)) as ThemesWithColorStyles
 }
 
-export async function getSortedPosts() {
+export async function getSortedPosts(
+  options: { includePreview?: boolean } = {},
+) {
   const allPosts = await getCollection('posts', ({ data }) => {
+    // previewOnly 的文章只通过 /preview/<slug> 提供：不进首页/归档/标签/系列/RSS/sitemap，
+    // 也不生成常规的 /posts/<slug> 页面。只有预览路由显式传 includePreview 才能取到。
+    if (!options.includePreview && data.previewOnly === true) return false
     return import.meta.env.PROD ? data.draft !== true : true
   })
   const sortedPosts = allPosts.sort((a, b) => {

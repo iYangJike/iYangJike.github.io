@@ -72,6 +72,11 @@ collections:
         direction: descending
     editor:
       preview: false
+    # 列表视图快捷筛选：点击「仅预览文章」只显示打开该开关的文章
+    view_filters:
+      - label: 仅预览文章
+        field: previewOnly
+        pattern: true
     fields:
       - label: 标题
         name: title
@@ -113,6 +118,12 @@ collections:
         widget: boolean
         default: true
         required: false
+      - label: 仅预览模式
+        name: previewOnly
+        widget: boolean
+        default: false
+        required: false
+        hint: 开启后该文章只以 /preview/<slug> 极简页存在：原文章页不生成，也不出现在首页、归档、标签、系列、RSS 和站内搜索中
       - label: 封面图
         name: coverImage
         widget: object

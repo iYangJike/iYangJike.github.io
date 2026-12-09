@@ -21,6 +21,8 @@ const postsCollection = defineCollection({
         .nullable()
         .optional(),
       toc: z.boolean().optional().default(true),
+      // 设为 true 时，额外生成一个极简的 /preview/<slug> 页面（无导航/搜索/页脚/标签/相关文章）
+      previewOnly: z.boolean().optional().default(false),
     }),
 })
 

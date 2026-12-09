@@ -1,0 +1,57 @@
+---
+/**
+ * 极简预览页 /preview/<slug>
+ *
+ * 只渲染标题 + 封面 + 正文，不含导航、搜索、主题选择器、标签、相关文章、页脚。
+ * 由文章 frontmatter 的 `previewOnly: true` 触发，未标记的文章不会生成此路由。
+ */
+import type { GetStaticPaths } from 'astro'
+import Layout from '~/layouts/Layout.astro'
+import { getSortedPosts } from '~/utils'
+import { render } from 'astro:content'
+import { Image } from 'astro:assets'
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts({ includePreview: true })
+  return posts
+    .filter((post) => post.data.previewOnly === true)
+    .map((post) => ({
+      params: { slug: post.id },
+      props: { post },
+    }))
+}) satisfies GetStaticPaths
+
+const { post } = Astro.props
+const postData = post.data
+const { Content: PostContent } = await render(post)
+---
+
+<Layout
+  title={postData.title}
+  description={postData.description}
+  author={postData.author}
+  minimal
+  noindex
+>
+  <article class="max-w-full py-7.5" data-pagefind-ignore>
+    {
+      postData.coverImage && (
+        <Image
+          priority
+          layout="constrained"
+          src={postData.coverImage.src}
+          alt={postData.coverImage.alt}
+          class="w-full rounded-xl mb-5"
+        />
+      )
+    }
+    <div class="md:mx-2">
+      <h1 class="mb-6 text-[1.75rem] text-heading1 font-semibold">
+        # {postData.title}
+      </h1>
+    </div>
+    <div class="prose">
+      <PostContent />
+    </div>
+  </article>
+</Layout>
